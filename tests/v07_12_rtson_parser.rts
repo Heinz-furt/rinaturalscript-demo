@@ -1,0 +1,17 @@
+tampilkan "=== UJI PARSER .RTSON DINAMIS ==="
+
+muat_rtson "config/arena_combo.rtson" -> $nyawa_awal, $skor_menang, $bonus_combo
+
+simpan $skor = 0
+simpan $combo = 0
+tambah 1 ke $combo
+simpan $bonus = $combo * $bonus_combo
+simpan $poin = 25 + $bonus
+$skor ditambah $poin
+
+tampilkan "Nyawa awal:"
+tampilkan $nyawa_awal
+tampilkan "Skor simulasi:"
+tampilkan $skor
+tampilkan "Target menang:"
+tampilkan $skor_menang

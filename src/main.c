@@ -317,6 +317,36 @@ static void emit_parse_ipv4_x21_to_x9(Asm *a) {
     emit(a, enc_mov_rr64(9, 10));
 }
 
+static int rtson_lookup_int(const char *path, const char *key, long long *out_val) {
+    FILE *f = fopen(path, "rb");
+    if (!f) return 0;
+    char line[512];
+    size_t klen = strlen(key);
+    while (fgets(line, sizeof(line), f)) {
+        char *c = strchr(line, ':');
+        if (!c) continue;
+        *c = '\0';
+        char *k = line;
+        while (*k == ' ' || *k == '\t' || *k == '{' || *k == '}') k++;
+        char *kend = k + strlen(k);
+        while (kend > k && (kend[-1] == ' ' || kend[-1] == '\t' || kend[-1] == '\r' || kend[-1] == '\n')) kend--;
+        *kend = '\0';
+        if ((size_t)(kend - k) == klen && strncmp(k, key, klen) == 0) {
+            char *v = c + 1;
+            while (*v == ' ' || *v == '\t') v++;
+            char *endp = NULL;
+            long long val = strtoll(v, &endp, 10);
+            if (endp != v) {
+                *out_val = val;
+                fclose(f);
+                return 1;
+            }
+        }
+    }
+    fclose(f);
+    return 0;
+}
+
 int main(int argc, char **argv) {
     const char *in_path = (argc >= 2) ? argv[1] : "tests/v07_00_net_test.rts";
     const char *out_path = (argc >= 3) ? argv[2] : "rts_bin";
@@ -1186,7 +1216,40 @@ int main(int argc, char **argv) {
             emit_binop_reg(&a, op_str, 9, 9, 10);
             emit_var_addr(&a, 16, idx);
             emit(&a, enc_str64_base(9, 16));
-        } else if (sscanf(p, "simpan $%63[^= ] = %lld", vname, &num) == 2) {
+        } else if (strncmp(p, "muat_rtson ", 11) == 0) {
+            char rpath[256] = {0};
+            const char *arrow = strstr(p + 11, "->");
+            if (arrow) {
+                const char *q1 = strchr(p + 11, '"');
+                const char *q2 = q1 ? strchr(q1 + 1, '"') : NULL;
+                if (q1 && q2 && q2 < arrow && (size_t)(q2 - q1 - 1) < sizeof(rpath)) {
+                    memcpy(rpath, q1 + 1, (size_t)(q2 - q1 - 1));
+                    rpath[q2 - q1 - 1] = '\0';
+                    const char *cur = arrow + 2;
+                    while (*cur) {
+                        const char *dl = strchr(cur, '$');
+                        if (!dl) break;
+                        char vkey[64] = {0};
+                        size_t i = 0;
+                        dl++;
+                        while (dl[i] && dl[i] != ',' && dl[i] != ' ' && dl[i] != '\t' && i + 1 < sizeof(vkey)) {
+                            vkey[i] = dl[i];
+                            i++;
+                        }
+                        vkey[i] = '\0';
+                        long long rval = 0;
+                        if (vkey[0] && rtson_lookup_int(rpath, vkey, &rval)) {
+                            int idx = find_or_add_var(vars, &var_count, vkey);
+                            vars[idx].init_val = 0;
+                            emit_load_i64(&a, 9, (int64_t)rval);
+                            emit_var_addr(&a, 16, idx);
+                            emit(&a, enc_str64_base(9, 16));
+                        }
+                        cur = dl + i;
+                    }
+                }
+            }
+} else if (sscanf(p, "simpan $%63[^= ] = %lld", vname, &num) == 2) {
             int idx = find_or_add_var(vars, &var_count, vname);
             vars[idx].init_val = 0;
             emit_load_i64(&a, 9, (int64_t)num);
