@@ -1,0 +1,20 @@
+tampilkan "=== UJI SKEMA .RTSON RINATURALSCRIPT v0.07.11 ==="
+
+5 + 5 = 10
+
+simpan $nyawa_awal = 100
+simpan $skor_menang = 150
+simpan $bonus_combo = 10
+simpan $skor = 0
+simpan $combo = 0
+
+tambah 1 ke $combo
+simpan $bonus = $combo * $bonus_combo
+simpan $poin = 25 + $bonus
+$skor ditambah $poin
+
+tampilkan "UI Header: RinaturalScript Arena"
+tampilkan "Skor simulasi:"
+tampilkan $skor
+tampilkan "Target menang:"
+tampilkan $skor_menang

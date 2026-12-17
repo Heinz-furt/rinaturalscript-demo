@@ -1,0 +1,38 @@
+tampilkan "=== ALUR BOT BACA -> BALAS RINATURALSCRIPT v0.07.10 ==="
+
+5 + 5 = 10
+
+simpan $siklus = 1
+simpan $combo_bot = 0
+simpan $skor_bot = 0
+simpan $total_balasan = 0
+
+ulang $siklus <= 3:
+    terima "antrean_bot"
+    baca "pesan_masuk"
+
+    jika $siklus == 1:
+        tambah 1 ke $combo_bot
+        tambah 20 ke $skor_bot
+        balas "balas:/halo_combo_aktif"
+        tambah 1 ke $total_balasan
+    lainnya:
+        jika $siklus == 2:
+            tambah 1 ke $combo_bot
+            tambah 30 ke $skor_bot
+            balas "balas:/combo_naik_mantap"
+            tambah 1 ke $total_balasan
+        lainnya:
+            simpan $combo_bot = 0
+            balas "balas:/reset_combo_aman"
+            tambah 1 ke $total_balasan
+
+    tunggu 0
+    tambah 1 ke $siklus
+
+tampilkan "Total balasan bot:"
+tampilkan $total_balasan
+tampilkan "Skor bot akhir:"
+tampilkan $skor_bot
+tampilkan "Combo bot akhir:"
+tampilkan $combo_bot

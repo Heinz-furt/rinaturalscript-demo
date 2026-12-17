@@ -1231,6 +1231,36 @@ int main(int argc, char **argv) {
             emit(&a, enc_sdiv64(9, 9, 10));
             emit_var_addr(&a, 16, idx);
             emit(&a, enc_str64_base(9, 16));
+        } else if (sscanf(p, "tambah %63s ke $%63s", rhs, vname) == 2 ||
+                   sscanf(p, "$%63s ditambah %63s", vname, rhs) == 2) {
+            int idx = find_or_add_var(vars, &var_count, vname);
+            emit_var_addr(&a, 16, idx);
+            emit(&a, enc_ldr64_base(9, 16));
+            emit_operand_to_reg(&a, rhs, 10, vars, &var_count);
+            emit(&a, enc_add_rrr64(9, 9, 10));
+            emit_var_addr(&a, 16, idx);
+            emit(&a, enc_str64_base(9, 16));
+        } else if (sscanf(p, "kurangi %63s dari $%63s", rhs, vname) == 2 ||
+                   sscanf(p, "$%63s dikurangi %63s", vname, rhs) == 2) {
+            int idx = find_or_add_var(vars, &var_count, vname);
+            emit_var_addr(&a, 16, idx);
+            emit(&a, enc_ldr64_base(9, 16));
+            emit_operand_to_reg(&a, rhs, 10, vars, &var_count);
+            emit(&a, enc_sub_rrr64(9, 9, 10));
+            emit_var_addr(&a, 16, idx);
+            emit(&a, enc_str64_base(9, 16));
+        } else if (sscanf(p, "%63s + %63s = %63s", rhs, vname, ea) == 3) {
+            /* Ekspresi/penegasan natural seperti: 5 + 5 = 10 */
+            emit_operand_to_reg(&a, rhs, 9, vars, &var_count);
+            emit_operand_to_reg(&a, vname, 10, vars, &var_count);
+            emit(&a, enc_add_rrr64(9, 9, 10));
+            emit_operand_to_reg(&a, ea, 11, vars, &var_count);
+        } else if (sscanf(p, "%63s - %63s = %63s", rhs, vname, ea) == 3) {
+            /* Ekspresi/penegasan natural pengurangan seperti: 10 - 3 = 7 */
+            emit_operand_to_reg(&a, rhs, 9, vars, &var_count);
+            emit_operand_to_reg(&a, vname, 10, vars, &var_count);
+            emit(&a, enc_sub_rrr64(9, 9, 10));
+            emit_operand_to_reg(&a, ea, 11, vars, &var_count);
         } else if (sscanf(p, "jika %63s %7s %63[^:]:", lhs, op, rhs) == 3) {
             emit_operand_to_reg(&a, lhs, 9, vars, &var_count);
             emit_operand_to_reg(&a, rhs, 10, vars, &var_count);

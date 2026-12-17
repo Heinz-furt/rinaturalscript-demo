@@ -1,0 +1,59 @@
+tampilkan "=== GAME LOOP COMBO RINATURALSCRIPT v0.07.09 ==="
+
+5 + 5 = 10
+
+simpan $skor = 0
+simpan $combo = 0
+simpan $max_combo = 0
+simpan $nyawa = 100
+simpan $ronde = 1
+simpan $bonus_combo = 10
+
+daftar $pola_combo = [1, 1, 1, 2, 1, 1]
+
+ulang $ronde <= 6:
+    simpan $idx = $ronde - 1
+    ambil $aksi = $pola_combo[$idx]
+
+    jika $aksi == 1:
+        tambah 1 ke $combo
+        simpan $bonus = $combo * $bonus_combo
+        simpan $poin = 25 + $bonus
+        $skor ditambah $poin
+        jika $combo > $max_combo:
+            simpan $max_combo = $combo
+        tampilkan "Aksi sukses! Combo:"
+        tampilkan $combo
+        tampilkan "Skor sekarang:"
+        tampilkan $skor
+    lainnya:
+        jika $aksi == 2:
+            simpan $combo = 0
+            kurangi 25 dari $nyawa
+            tampilkan "Kena hit! Combo direset ke 0. Nyawa:"
+            tampilkan $nyawa
+        lainnya:
+            tambah 1 ke $combo
+            $nyawa ditambah 20
+            jika $nyawa > 100:
+                simpan $nyawa = 100
+            tampilkan "Heal + combo naik! Nyawa:"
+            tampilkan $nyawa
+
+    jika $nyawa <= 0:
+        simpan $nyawa = 0
+        tampilkan "Nyawa habis -> game selesai"
+        berhenti
+
+    jika $skor >= 150:
+        tampilkan "Target skor 150 tercapai -> menang!"
+        berhenti
+
+    tambah 1 ke $ronde
+
+tampilkan "Skor akhir:"
+tampilkan $skor
+tampilkan "Combo tertinggi:"
+tampilkan $max_combo
+tampilkan "Nyawa akhir:"
+tampilkan $nyawa
