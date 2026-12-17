@@ -4,3 +4,6 @@ tests/bin_*
 *.dSYM/
 __pycache__/
 *.pyc
+gofher_bin
+gofherc
+gofher_06009.txt
