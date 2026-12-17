@@ -317,6 +317,53 @@ static void emit_parse_ipv4_x21_to_x9(Asm *a) {
     emit(a, enc_mov_rr64(9, 10));
 }
 
+typedef struct {
+    char name[64];
+    char val[512];
+} RtsonStrVar;
+
+static RtsonStrVar rtson_str_vars[64];
+static int rtson_str_var_count = 0;
+
+static int rtson_find_str_var(const char *name) {
+    for (int i = 0; i < rtson_str_var_count; i++) {
+        if (strcmp(rtson_str_vars[i].name, name) == 0) return i;
+    }
+    return -1;
+}
+
+static int rtson_lookup_str(const char *path, const char *key, char *out_val, size_t out_sz) {
+    FILE *f = fopen(path, "rb");
+    if (!f) return 0;
+    char line[1024];
+    size_t klen = strlen(key);
+    while (fgets(line, sizeof(line), f)) {
+        char *c = strchr(line, ':');
+        if (!c) continue;
+        *c = '\0';
+        char *k = line;
+        while (*k == ' ' || *k == '\t' || *k == '{' || *k == '}' || *k == '"') k++;
+        char *kend = k + strlen(k);
+        while (kend > k && (kend[-1] == ' ' || kend[-1] == '\t' || kend[-1] == '\r' || kend[-1] == '\n' || kend[-1] == '"')) kend--;
+        *kend = '\0';
+        if ((size_t)(kend - k) == klen && strncmp(k, key, klen) == 0) {
+            char *q1 = strchr(c + 1, '"');
+            if (!q1) continue;
+            q1++;
+            char *q2 = strrchr(q1, '"');
+            if (!q2 || q2 < q1) continue;
+            size_t n = (size_t)(q2 - q1);
+            if (n >= out_sz) n = out_sz - 1;
+            memcpy(out_val, q1, n);
+            out_val[n] = '\0';
+            fclose(f);
+            return 1;
+        }
+    }
+    fclose(f);
+    return 0;
+}
+
 static int rtson_lookup_int(const char *path, const char *key, long long *out_val) {
     FILE *f = fopen(path, "rb");
     if (!f) return 0;
@@ -327,9 +374,9 @@ static int rtson_lookup_int(const char *path, const char *key, long long *out_va
         if (!c) continue;
         *c = '\0';
         char *k = line;
-        while (*k == ' ' || *k == '\t' || *k == '{' || *k == '}') k++;
+        while (*k == ' ' || *k == '\t' || *k == '{' || *k == '}' || *k == '"') k++;
         char *kend = k + strlen(k);
-        while (kend > k && (kend[-1] == ' ' || kend[-1] == '\t' || kend[-1] == '\r' || kend[-1] == '\n')) kend--;
+        while (kend > k && (kend[-1] == ' ' || kend[-1] == '\t' || kend[-1] == '\r' || kend[-1] == '\n' || kend[-1] == '"')) kend--;
         *kend = '\0';
         if ((size_t)(kend - k) == klen && strncmp(k, key, klen) == 0) {
             char *v = c + 1;
@@ -1216,7 +1263,45 @@ int main(int argc, char **argv) {
             emit_binop_reg(&a, op_str, 9, 9, 10);
             emit_var_addr(&a, 16, idx);
             emit(&a, enc_str64_base(9, 16));
-        } else if (strncmp(p, "muat_rtson ", 11) == 0) {
+        } else if (strncmp(p, "baca_rtson_str ", 15) == 0) {
+            char rpath[256] = {0}, rkey[64] = {0}, rvar[64] = {0}, rval[512] = {0};
+            const char *arrow = strstr(p + 15, "->");
+            const char *ke = arrow ? strstr(arrow + 2, " ke $") : NULL;
+            const char *q1 = strchr(p + 15, '"');
+            const char *q2 = q1 ? strchr(q1 + 1, '"') : NULL;
+            if (q1 && q2 && arrow && ke && q2 < arrow && arrow < ke) {
+                size_t plen = (size_t)(q2 - q1 - 1);
+                if (plen < sizeof(rpath)) {
+                    memcpy(rpath, q1 + 1, plen);
+                    rpath[plen] = '\0';
+                    const char *ks = arrow + 2;
+                    while (*ks == ' ' || *ks == '\t') ks++;
+                    size_t klen = 0;
+                    while (ks[klen] && ks + klen < ke && ks[klen] != ' ' && ks[klen] != '\t' && klen + 1 < sizeof(rkey)) {
+                        rkey[klen] = ks[klen];
+                        klen++;
+                    }
+                    rkey[klen] = '\0';
+                    const char *vs = ke + 5;
+                    size_t vlen = 0;
+                    while (vs[vlen] && vs[vlen] != ' ' && vs[vlen] != '\t' && vs[vlen] != '\r' && vs[vlen] != '\n' && vlen + 1 < sizeof(rvar)) {
+                        rvar[vlen] = vs[vlen];
+                        vlen++;
+                    }
+                    rvar[vlen] = '\0';
+                    if (rkey[0] && rvar[0] && rtson_lookup_str(rpath, rkey, rval, sizeof(rval))) {
+                        int sidx = rtson_find_str_var(rvar);
+                        if (sidx < 0 && rtson_str_var_count < 64) {
+                            sidx = rtson_str_var_count++;
+                            snprintf(rtson_str_vars[sidx].name, sizeof(rtson_str_vars[sidx].name), "%s", rvar);
+                        }
+                        if (sidx >= 0) {
+                            snprintf(rtson_str_vars[sidx].val, sizeof(rtson_str_vars[sidx].val), "%s", rval);
+                        }
+                    }
+                }
+            }
+} else if (strncmp(p, "muat_rtson ", 11) == 0) {
             char rpath[256] = {0};
             const char *arrow = strstr(p + 11, "->");
             if (arrow) {
@@ -1394,6 +1479,45 @@ int main(int argc, char **argv) {
                 };
             }
         } else if (strncmp(p, "tampilkan $", 11) == 0) {
+            char dname[64] = {0};
+            if (sscanf(p, "tampilkan $%63s", dname) == 1) {
+                int sidx_var = rtson_find_str_var(dname);
+                if (sidx_var >= 0) {
+                    int sidx = add_str_lit_ex(strs, &str_count, rtson_str_vars[sidx_var].val, 1, 0);
+                    size_t adr_s_idx = a.count; emit(&a, 0xd503201fU);
+                    size_t mov_l_idx = a.count; emit(&a, 0xd503201fU);
+                    size_t adr_lr_idx = a.count; emit(&a, 0xd503201fU);
+                    size_t b_idx = a.count; emit(&a, 0xd503201fU);
+                    if (print_str_count < 512) {
+                        print_str_calls[print_str_count++] = (DataRefSite){
+                            .adr_insn_idx = adr_s_idx,
+                            .mov_len_idx = mov_l_idx,
+                            .item_idx = sidx
+                        };
+                    }
+                    if (print_num_count < 512) {
+                        print_num_calls[print_num_count++] = (CallSite){
+                            .adr_insn_idx = adr_lr_idx,
+                            .b_insn_idx = b_idx,
+                            .target_label = lbl_print_str
+                        };
+                    }
+                } else {
+                    int idx = find_or_add_var(vars, &var_count, dname);
+                    emit_var_addr(&a, 16, idx);
+                    emit(&a, enc_ldr64_base(19, 16));
+                    size_t adr_idx = a.count; emit(&a, 0xd503201fU);
+                    size_t b_idx = a.count; emit(&a, 0xd503201fU);
+                    if (print_num_count < 512) {
+                        print_num_calls[print_num_count++] = (CallSite){
+                            .adr_insn_idx = adr_idx,
+                            .b_insn_idx = b_idx,
+                            .target_label = lbl_print_num
+                        };
+                    }
+                }
+            }
+        } else if (0) {
             char dname[64] = {0};
             if (sscanf(p, "tampilkan $%63s", dname) == 1) {
                 int idx = find_or_add_var(vars, &var_count, dname);

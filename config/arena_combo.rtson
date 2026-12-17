@@ -1,19 +1,6 @@
-objek_arena {
-  nama: "Arena Combo RinaturalScript"
-  nyawa_awal: 100
-  skor_menang: 150
-  bonus_combo: 10
-}
-
-bot_aturan {
-  baca: "halo" -> balas: "balas:/halo_combo_aktif" | efek: "+combo"
-  baca: "gas"  -> balas: "balas:/combo_naik_mantap" | efek: "+combo"
-  baca: "reset" -> balas: "balas:/reset_combo_aman" | efek: "reset_combo"
-}
-
-ui_body {
-  header: "RinaturalScript Arena"
-  panel_combo: "Skor & Streak Combo"
-  panel_bot: "Antrean Baca -> Balas"
-  footer: "Target Menang: 150 Poin"
+{
+  "judul_arena": "Arena Kombo RinaturalScript",
+  "nyawa_awal": 100,
+  "skor_menang": 150,
+  "bonus_combo": 10
 }

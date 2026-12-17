@@ -1,0 +1,9 @@
+tampilkan "=== UJI PARSER .RTSON STRING & ANGKA ==="
+
+baca_rtson_str "config/arena_combo.rtson" -> judul_arena ke $judul
+muat_rtson "config/arena_combo.rtson" -> $nyawa_awal, $skor_menang, $bonus_combo
+
+tampilkan $judul
+tampilkan $nyawa_awal
+tampilkan $skor_menang
+tampilkan $bonus_combo
