@@ -1,0 +1,19 @@
+tampilkan "=== ALUR TERIMA -> BACA -> KIRIM RINATURALSCRIPT v0.07.00 ==="
+
+simpan $siklus = 1
+simpan $total_pesan = 0
+
+ulang $siklus <= 2:
+    terima "antrean_pesan"
+    baca "payload_pesan"
+    jika $siklus == 1:
+        kirim "balas:/halo_bot"
+        tambah $total_pesan = 1
+    lainnya:
+        balas "balas:/status_ok"
+        tambah $total_pesan = 1
+    tunggu 0
+    tambah $siklus = 1
+
+tampilkan "Total pesan diproses:"
+tampilkan $total_pesan

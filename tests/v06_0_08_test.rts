@@ -1,0 +1,8 @@
+tampilkan "Uji Gofher 0.6.0.08"
+simpan $saldo = -45
+kurangi $saldo = 15
+tampilkan "Saldo (-45 - 15):"
+tampilkan $saldo
+simpan $sisa = $saldo % 7
+tampilkan "Sisa bagi 7:"
+tampilkan $sisa

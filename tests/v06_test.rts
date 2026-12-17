@@ -1,0 +1,19 @@
+tampilkan "Uji daftar & fungsi Gofher v0.6"
+
+daftar $harga = [10, 20, 30]
+ubah $harga[1] = 25
+
+fungsi hitung_diskon($n):
+    kembalikan $n * 2
+
+simpan $idx = 0
+simpan $total = 0
+
+ulang $idx < 3:
+    ambil $item = $harga[$idx]
+    simpan $hasil = hitung_diskon($item)
+    tambah $total = $hasil
+    tambah $idx = 1
+
+tampilkan "Total akhir:"
+tampilkan $total

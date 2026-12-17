@@ -1,0 +1,41 @@
+tampilkan "=== UJI INTI GOFHER v0.6.99 ==="
+
+simpan $x = 10
+$x += 5
+$x -= 3
+$x *= 2
+$x /= 4
+tampilkan "Hasil operator gabungan (harus 6):"
+tampilkan $x
+
+simpan $neg = -25
+kurangi $neg = 15
+tampilkan "Hasil negatif (harus -40):"
+tampilkan $neg
+
+jika $x == 5:
+    tampilkan "Salah cabang 1"
+atau_jika $x == 6:
+    tampilkan "Cabang atau_jika OK"
+lainnya:
+    tampilkan "Salah cabang else"
+
+simpan $i = 0
+simpan $sum = 0
+ulang $i < 5:
+    tambah $i = 1
+    jika $i == 2:
+        lewati
+    tambah $sum = $i
+
+tampilkan "Sum 1..5 tanpa 2 (harus 13):"
+tampilkan $sum
+
+tulis_file "tests/io_check.txt", "Data Gofher Native ARM64"
+baca_file "tests/io_check.txt", $nbytes
+tampilkan "Byte terbaca dari file (harus 25):"
+tampilkan $nbytes
+
+tampilkan "Jeda 1 detik..."
+tunggu 1
+tampilkan "Selesai uji penuh!"

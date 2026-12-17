@@ -1,0 +1,6 @@
+rts_bin
+tests/bin_*
+*.o
+*.dSYM/
+__pycache__/
+*.pyc

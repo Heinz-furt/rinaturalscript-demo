@@ -1,0 +1,3 @@
+tampilkan "=== GOFHER v0.07.00 - AWAL FASE JARINGAN ==="
+simpan $target_port = 8080
+tampilkan $target_port

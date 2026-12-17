@@ -1,0 +1,8 @@
+tampilkan "=== UJI WEB PAYLOAD (HTML/JS/JSON) GOFHER v0.07.00 ==="
+kirim "127.0.0.1", 65432, "POST /bot HTTP/1.1\r\nContent-Type: application/json\r\n\r\n{\"event\":\"ping\",\"ui\":\"body\"}", $sent
+tampilkan "Byte payload terkirim:"
+tampilkan $sent
+
+unduh "127.0.0.1", 65432, $body_len
+tampilkan "Panjang body diterima:"
+tampilkan $body_len

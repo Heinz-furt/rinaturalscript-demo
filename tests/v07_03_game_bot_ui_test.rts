@@ -1,0 +1,30 @@
+tampilkan "=== UJI TRIO: BOT + GAME + UI BODY (RINATURALSCRIPT v0.07.00) ==="
+
+# 1. UI Berbasis Deklarasi body:
+body:
+    judul: "Panel RinaturalScript"
+    status: "aktif"
+    panel_utama:
+        teks: "Bot dan Game siap jalan"
+        tombol: "Mulai"
+
+# 2. Alur Bot (baca, terima, balas)
+baca "event_masuk"
+terima "perintah:/mulai"
+balas "siap_dijalankan"
+
+# 3. Game Loop sederhana (state + daftar + kontrol alur)
+simpan $skor = 0
+simpan $nyawa = 3
+simpan $frame = 0
+daftar $bonus = [10, 20, 30]
+
+ulang $frame < 3:
+    ambil $poin = $bonus[$frame]
+    tambah $skor = $poin
+    tambah $frame = 1
+
+tampilkan "Skor akhir game:"
+tampilkan $skor
+tampilkan "Sisa nyawa:"
+tampilkan $nyawa

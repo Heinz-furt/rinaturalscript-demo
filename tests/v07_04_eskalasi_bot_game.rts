@@ -1,0 +1,30 @@
+tampilkan "=== ESKALASI BOT & GAME RINATURALSCRIPT v0.07.00 ==="
+
+# Inisialisasi state game & bot
+simpan $energi = 100
+simpan $skor = 0
+simpan $ronde = 1
+daftar $aksi = [1, 2, 1]
+
+baca "antrean_event"
+
+ulang $ronde <= 3:
+    simpan $idx = $ronde - 1
+    ambil $mode = $aksi[$idx]
+    jika $mode == 1:
+        terima "serangan_masuk"
+        tambah $skor = 25
+        kurangi $energi = 15
+        balas "tangkis_dan_serang_balik"
+    lainnya:
+        terima "sinyal_bonus"
+        tambah $skor = 50
+        tambah $energi = 10
+        balas "ambil_bonus_ronde"
+    tunggu 0
+    tambah $ronde = 1
+
+tampilkan "Skor akhir:"
+tampilkan $skor
+tampilkan "Energi tersisa:"
+tampilkan $energi

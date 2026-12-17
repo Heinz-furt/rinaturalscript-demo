@@ -1,0 +1,9 @@
+tampilkan "Gofher 0.6.0.10 modular build"
+simpan $x = 100
+simpan $y = 23
+simpan $bagi = $x / $y
+simpan $sisa = $x % $y
+tampilkan "100 / 23 ="
+tampilkan $bagi
+tampilkan "100 % 23 ="
+tampilkan $sisa

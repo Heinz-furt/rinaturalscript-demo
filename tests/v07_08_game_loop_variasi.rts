@@ -1,0 +1,61 @@
+tampilkan "=== GAME LOOP VARIASI RINATURALSCRIPT v0.07.08 ==="
+
+simpan $hp = 70
+simpan $max_hp = 100
+simpan $skor = 0
+simpan $ronde = 1
+simpan $status = 0
+
+# 0 = kosong (lewati), 1 = hit biasa (-20 HP), 2 = bonus (+50 skor), 3 = heal (+25 HP), 4 = kritikal (-35 HP)
+daftar $pola_frame = [0, 3, 2, 4, 2]
+
+ulang $ronde <= 5:
+    simpan $idx = $ronde - 1
+    ambil $ev = $pola_frame[$idx]
+
+    jika $ev == 0:
+        tampilkan "Frame kosong -> lewati"
+        tambah $ronde = 1
+        lewati
+
+    jika $ev == 1:
+        kurangi $hp = 20
+        tampilkan "Hit biasa (-20 HP) -> HP:"
+        tampilkan $hp
+    lainnya:
+        jika $ev == 2:
+            tambah $skor = 50
+            tampilkan "Bonus poin (+50) -> Skor:"
+            tampilkan $skor
+        lainnya:
+            jika $ev == 3:
+                tambah $hp = 25
+                jika $hp > $max_hp:
+                    simpan $hp = $max_hp
+                tampilkan "Heal (+25 HP) -> HP:"
+                tampilkan $hp
+            lainnya:
+                kurangi $hp = 35
+                tampilkan "Serangan kritikal (-35 HP) -> HP:"
+                tampilkan $hp
+
+    jika $hp <= 0:
+        simpan $hp = 0
+        simpan $status = -1
+        tampilkan "Kalah! HP habis -> berhenti"
+        berhenti
+
+    jika $skor >= 100:
+        simpan $status = 1
+        tampilkan "Menang! Target skor tercapai -> berhenti"
+        berhenti
+
+    tunggu 0
+    tambah $ronde = 1
+
+tampilkan "Status akhir (-1=kalah, 0=jalan, 1=menang):"
+tampilkan $status
+tampilkan "Skor akhir:"
+tampilkan $skor
+tampilkan "HP akhir:"
+tampilkan $hp

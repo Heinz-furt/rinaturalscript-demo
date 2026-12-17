@@ -1,0 +1,15 @@
+tampilkan "Mulai program Gofher v0.5 arm64"
+
+fungsi kali_dua($n):
+    kembalikan $n * 2
+
+simpan $i = 1
+simpan $total = 0
+
+ulang $i <= 4:
+    simpan $ganda = kali_dua($i)
+    tambah $total = $ganda
+    tambah $i = 1
+
+tampilkan "Total akhir:"
+tampilkan $total

@@ -1,0 +1,10 @@
+simpan $energi = 100
+kurangi $energi = 25
+tambah $energi = 10
+
+jika $energi >= 80:
+    tambah $energi = 5
+lainnya:
+    kurangi $energi = 5
+
+tampilkan $energi

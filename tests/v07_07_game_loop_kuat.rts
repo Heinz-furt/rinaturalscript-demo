@@ -1,0 +1,46 @@
+tampilkan "=== GAME LOOP KUAT RINATURALSCRIPT v0.07.00 ==="
+
+simpan $hp = 60
+simpan $skor = 0
+simpan $ronde = 1
+simpan $menang = 0
+
+# Kode event per frame: 0 = kosong (lewati), 1 = kena hit, 2 = dapat poin besar
+daftar $event_frame = [0, 2, 1, 2, 1]
+
+ulang $ronde <= 5:
+    simpan $idx = $ronde - 1
+    ambil $ev = $event_frame[$idx]
+
+    jika $ev == 0:
+        tampilkan "Frame kosong -> lewati"
+        tambah $ronde = 1
+        lewati
+
+    jika $ev == 1:
+        kurangi $hp = 20
+        tampilkan "Kena hit! HP sekarang:"
+        tampilkan $hp
+    lainnya:
+        tambah $skor = 50
+        tampilkan "Dapat poin! Skor sekarang:"
+        tampilkan $skor
+
+    jika $hp <= 0:
+        tampilkan "Kalah! HP habis -> berhenti"
+        berhenti
+
+    jika $skor >= 100:
+        simpan $menang = 1
+        tampilkan "Menang! Target skor tercapai -> berhenti"
+        berhenti
+
+    tunggu 0
+    tambah $ronde = 1
+
+tampilkan "Status menang (1=ya, 0=tidak):"
+tampilkan $menang
+tampilkan "Skor akhir:"
+tampilkan $skor
+tampilkan "HP akhir:"
+tampilkan $hp

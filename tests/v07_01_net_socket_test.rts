@@ -1,0 +1,8 @@
+tampilkan "=== UJI SOCKET TCP GOFHER v0.07.00 ==="
+kirim "127.0.0.1", 65432, "PING_GOFHER", $sent
+tampilkan "Hasil kirim (harus -1 jika port tutup atau >=0 jika terbuka):"
+tampilkan $sent
+
+unduh "127.0.0.1", 65432, $recv_n
+tampilkan "Hasil unduh:"
+tampilkan $recv_n

@@ -1,0 +1,16 @@
+tampilkan "=== ESKALASI JARINGAN + BOT LOOP RINATURALSCRIPT v0.07.00 ==="
+
+simpan $ronde = 1
+simpan $sukses = 0
+
+ulang $ronde <= 2:
+    terima "antrean_jaringan"
+    baca "target_lokal"
+    kirim "127.0.0.1:18080" "PING_RTS"
+    unduh "127.0.0.1:18080" "/status"
+    balas "BALAS_OK"
+    tambah $sukses = 1
+    tambah $ronde = 1
+
+tampilkan "Siklus jaringan & bot selesai:"
+tampilkan $sukses

@@ -1,0 +1,5 @@
+tampilkan "Uji angka negatif Gofher 0.6.0.07"
+simpan $saldo = -45
+kurangi $saldo = 15
+tampilkan "Saldo setelah dikurangi 15:"
+tampilkan $saldo
