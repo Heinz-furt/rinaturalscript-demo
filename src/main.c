@@ -334,7 +334,10 @@ static int rtson_find_str_var(const char *name) {
 
 static int rtson_lookup_str(const char *path, const char *key, char *out_val, size_t out_sz) {
     FILE *f = fopen(path, "rb");
-    if (!f) return 0;
+    if (!f) {
+        fprintf(stderr, "[RinaturalScript][RTSON] Gagal membuka file string: %s\n", path);
+        return 0;
+    }
     char line[1024];
     size_t klen = strlen(key);
     while (fgets(line, sizeof(line), f)) {
@@ -366,7 +369,10 @@ static int rtson_lookup_str(const char *path, const char *key, char *out_val, si
 
 static int rtson_lookup_int(const char *path, const char *key, long long *out_val) {
     FILE *f = fopen(path, "rb");
-    if (!f) return 0;
+    if (!f) {
+        fprintf(stderr, "[RinaturalScript][RTSON] Gagal membuka file angka: %s\n", path);
+        return 0;
+    }
     char line[512];
     size_t klen = strlen(key);
     while (fgets(line, sizeof(line), f)) {
@@ -1289,7 +1295,10 @@ int main(int argc, char **argv) {
                         vlen++;
                     }
                     rvar[vlen] = '\0';
-                    if (rkey[0] && rvar[0] && rtson_lookup_str(rpath, rkey, rval, sizeof(rval))) {
+                    if (rkey[0] && rvar[0]) {
+                        if (!rtson_lookup_str(rpath, rkey, rval, sizeof(rval))) {
+                            fprintf(stderr, "[RinaturalScript][RTSON] Key string '%s' tidak ditemukan di %s\n", rkey, rpath);
+                        } else {
                         int sidx = rtson_find_str_var(rvar);
                         if (sidx < 0 && rtson_str_var_count < 64) {
                             sidx = rtson_str_var_count++;
@@ -1297,6 +1306,7 @@ int main(int argc, char **argv) {
                         }
                         if (sidx >= 0) {
                             snprintf(rtson_str_vars[sidx].val, sizeof(rtson_str_vars[sidx].val), "%s", rval);
+                        }
                         }
                     }
                 }
@@ -1323,12 +1333,16 @@ int main(int argc, char **argv) {
                         }
                         vkey[i] = '\0';
                         long long rval = 0;
-                        if (vkey[0] && rtson_lookup_int(rpath, vkey, &rval)) {
+                        if (vkey[0]) {
+                        if (!rtson_lookup_int(rpath, vkey, &rval)) {
+                            fprintf(stderr, "[RinaturalScript][RTSON] Key angka '%s' tidak ditemukan di %s\n", vkey, rpath);
+                        } else {
                             int idx = find_or_add_var(vars, &var_count, vkey);
                             vars[idx].init_val = 0;
                             emit_load_i64(&a, 9, (int64_t)rval);
                             emit_var_addr(&a, 16, idx);
                             emit(&a, enc_str64_base(9, 16));
+                        }
                         }
                         cur = dl + i;
                     }

@@ -1,0 +1,6 @@
+tampilkan "=== UJI ERROR HANDLING .RTSON ==="
+baca_rtson_str "config/arena_combo.rtson" -> judul_arena ke $judul
+muat_rtson "config/arena_combo.rtson" -> $nyawa_awal, $key_hilang
+tampilkan $judul
+tampilkan $nyawa_awal
+tampilkan $key_hilang
