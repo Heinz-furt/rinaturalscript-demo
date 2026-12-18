@@ -1,4 +1,5 @@
 #include "rts_hardening.h"
+#include "rtson_support.h"
 #include "arm64_enc.h"
 #include "elf64.h"
 #include <ctype.h>
@@ -516,6 +517,18 @@ static int rtson_lookup_int(const char *path, const char *key, long long *out_va
 }
 
 int main(int argc, char **argv) {
+    const char *ui_rtson_path = NULL;
+    RtsUiConfig rts_ui_cfg;
+    rts_ui_config_defaults(&rts_ui_cfg);
+    for (int ai = 1; ai < argc; ai++) {
+        if (strcmp(argv[ai], "--ui-rtson") == 0 && ai + 1 < argc) {
+            ui_rtson_path = argv[++ai];
+        }
+    }
+    if (ui_rtson_path) {
+        rts_load_rtson_optional(ui_rtson_path, &rts_ui_cfg);
+    }
+
     const char *in_path = (argc >= 2) ? argv[1] : "tests/v07_00_net_test.rts";
     const char *out_path = (argc >= 3) ? argv[2] : "rts_bin";
 
