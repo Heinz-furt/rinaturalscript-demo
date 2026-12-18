@@ -518,15 +518,28 @@ static int rtson_lookup_int(const char *path, const char *key, long long *out_va
 
 int main(int argc, char **argv) {
     const char *ui_rtson_path = NULL;
+    const char *ui_json_out = NULL;
     RtsUiConfig rts_ui_cfg;
     rts_ui_config_defaults(&rts_ui_cfg);
-    for (int ai = 1; ai < argc; ai++) {
-        if (strcmp(argv[ai], "--ui-rtson") == 0 && ai + 1 < argc) {
-            ui_rtson_path = argv[++ai];
+    {
+        int out_argc = 1;
+        for (int ai = 1; ai < argc; ai++) {
+            if (strcmp(argv[ai], "--ui-rtson") == 0 && ai + 1 < argc) {
+                ui_rtson_path = argv[++ai];
+            } else if (strcmp(argv[ai], "--ui-json") == 0 && ai + 1 < argc) {
+                ui_json_out = argv[++ai];
+            } else {
+                argv[out_argc++] = argv[ai];
+            }
         }
+        argv[out_argc] = NULL;
+        argc = out_argc;
     }
     if (ui_rtson_path) {
         rts_load_rtson_optional(ui_rtson_path, &rts_ui_cfg);
+    }
+    if (ui_json_out) {
+        rts_export_ui_json(ui_json_out, &rts_ui_cfg);
     }
 
     const char *in_path = (argc >= 2) ? argv[1] : "tests/v07_00_net_test.rts";
