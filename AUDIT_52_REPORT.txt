@@ -1,0 +1,31 @@
+elf64.c:12 -> Call-site sharing print_num_calls
+elf64.c:23 -> Call-site sharing print_num_calls
+elf64.c:24 -> Call-site sharing print_num_calls
+elf64.c:25 -> Call-site sharing print_num_calls
+elf64.c:26 -> Call-site sharing print_num_calls
+elf64.c:26 -> Call-site sharing print_num_calls
+elf64.c:27 -> Call-site sharing print_num_calls
+gofher_arm64.c:615 -> Call-site sharing print_num_calls
+gofher_arm64.c:677 -> Call-site sharing print_num_calls
+gofher_arm64.c:914 -> Call-site sharing print_num_calls
+gofher_arm64.c:931 -> Call-site sharing print_num_calls
+gofher_arm64.c:955 -> Call-site sharing print_num_calls
+gofher_arm64.c:956 -> Call-site sharing print_num_calls
+gofher_arm64.c:957 -> Call-site sharing print_num_calls
+gofher_arm64.c:958 -> Call-site sharing print_num_calls
+gofher_arm64.c:958 -> Call-site sharing print_num_calls
+gofher_arm64.c:959 -> Call-site sharing print_num_calls
+main.c:1097 -> GCC statement expr ({...})
+main.c:988 -> Call-site sharing print_num_calls
+main.c:1203 -> Call-site sharing print_num_calls
+main.c:1227 -> Call-site sharing print_num_calls
+main.c:1607 -> Call-site sharing print_num_calls
+main.c:1631 -> Call-site sharing print_num_calls
+main.c:1644 -> Call-site sharing print_num_calls
+main.c:1661 -> Call-site sharing print_num_calls
+main.c:1686 -> Call-site sharing print_num_calls
+main.c:1715 -> Call-site sharing print_num_calls
+main.c:1738 -> Call-site sharing print_num_calls
+main.c:1764 -> Call-site sharing print_num_calls
+main.c:86 -> Urutan desugar_rtson_line vs komentar
+main.c:1020 -> Urutan desugar_rtson_line vs komentar

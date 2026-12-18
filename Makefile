@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -O2 -Wall -Wextra -Isrc
+CFLAGS = -O2 -Wall -Wextra -Isrc -Wshadow -Wconversion -MMD -MP
 SRCS = src/main.c src/arm64_enc.c src/elf64.c
 OBJS = $(SRCS:.c=.o)
 TARGET = rtsc
@@ -23,3 +23,6 @@ clean:
 	rm -f $(OBJS) $(TARGET) $(BIN)
 
 .PHONY: all test clean
+
+DEPS := $(wildcard src/*.d)
+-include $(DEPS)

@@ -1,3 +1,4 @@
+#include "rts_hardening.h"
 #include "arm64_enc.h"
 #include "elf64.h"
 #include <ctype.h>
@@ -78,6 +79,120 @@ static FuncDef *find_func(FuncDef *funcs, size_t func_count, const char *name) {
         if (strcmp(funcs[i].name, name) == 0) return &funcs[i];
     }
     return NULL;
+}
+
+static char *ltrim(char *s);
+
+static void desugar_rtson_line(const char *in, char *out, size_t out_sz) {
+    char tmp[1024];
+    snprintf(tmp, sizeof(tmp), "%s", in);
+
+    /* Alias ambil angka <k1> [dan <k2>...] dari "<file>" */
+    if (strncmp(tmp, "ambil angka ", 12) == 0) {
+        const char *dari = strstr(tmp + 12, " dari ");
+        if (dari) {
+            char keys[256] = {0}, file_buf[256] = {0}, out_vars[512] = {0};
+            size_t klen = (size_t)(dari - (tmp + 12));
+            if (klen >= sizeof(keys)) klen = sizeof(keys) - 1;
+            memcpy(keys, tmp + 12, klen);
+            snprintf(file_buf, sizeof(file_buf), "%s", dari + 6);
+            char *q1 = strchr(file_buf, '"');
+            char *q2 = q1 ? strchr(q1 + 1, '"') : NULL;
+            if (q1 && q2) {
+                *q2 = '\0';
+                char *save_outer = NULL;
+                char *tok = strtok_r(keys, ",", &save_outer);
+                int first = 1;
+                while (tok) {
+                    char *save_inner = NULL;
+                    char *part = ltrim(tok);
+                    char *sub = strtok_r(part, " ", &save_inner);
+                    while (sub) {
+                        if (strcmp(sub, "dan") != 0 && strcmp(sub, ",") != 0 && sub[0] != '\0') {
+                            size_t cur = strlen(out_vars);
+                            snprintf(out_vars + cur, sizeof(out_vars) - cur, "%s$%s", first ? "" : ", ", sub);
+                            first = 0;
+                        }
+                        sub = strtok_r(NULL, " ", &save_inner);
+                    }
+                    tok = strtok_r(NULL, ",", &save_outer);
+                }
+                if (out_vars[0]) {
+                    snprintf(out, out_sz, "muat_rtson \"%s\" -> %s", q1 + 1, out_vars);
+                    return;
+                }
+            }
+        }
+    }
+
+    /* Alias ambil teks <key> dari "<file>" */
+    if (strncmp(tmp, "ambil teks ", 11) == 0) {
+        const char *dari = strstr(tmp + 11, " dari ");
+        if (dari) {
+            char key_buf[128] = {0}, file_buf[256] = {0};
+            size_t klen = (size_t)(dari - (tmp + 11));
+            if (klen >= sizeof(key_buf)) klen = sizeof(key_buf) - 1;
+            memcpy(key_buf, tmp + 11, klen);
+            char *kend = key_buf + strlen(key_buf) - 1;
+            while (kend >= key_buf && (*kend == ' ' || *kend == '\t')) *kend-- = '\0';
+            snprintf(file_buf, sizeof(file_buf), "%s", dari + 6);
+            char *q1 = strchr(file_buf, '"');
+            char *q2 = q1 ? strchr(q1 + 1, '"') : NULL;
+            if (q1 && q2 && key_buf[0]) {
+                *q2 = '\0';
+                snprintf(out, out_sz, "baca_rtson_str \"%s\" -> %s ke $%s", q1 + 1, key_buf, key_buf);
+                return;
+            }
+        }
+    }
+
+    /* Alias buat/atur <var> menjadi/sama dengan <expr> */
+    if (strncmp(tmp, "buat ", 5) == 0 || strncmp(tmp, "atur ", 5) == 0) {
+        char *sep = strstr(tmp + 5, " menjadi ");
+        int step = 9;
+        if (!sep) { sep = strstr(tmp + 5, " = "); step = 3; }
+        if (sep) {
+            *sep = '\0';
+            char *vname = ltrim(tmp + 5);
+            char *vend = vname + strlen(vname) - 1;
+            while (vend >= vname && (*vend == ' ' || *vend == '\t')) *vend-- = '\0';
+            const char *expr = ltrim(sep + step);
+            if (vname[0] == '$') vname++;
+            snprintf(out, out_sz, "simpan $%s = %s", vname, expr);
+            return;
+        }
+    }
+
+    /* Alias kata aritmatika & perbandingan */
+    struct { const char *src; const char *dst; } rules[] = {
+        {" lebih besar dari ", " > "},
+        {" lebih kecil dari ", " < "},
+        {" tidak sama dengan ", " != "},
+        {" sama dengan ", " == "},
+        {" minimal ", " >= "},
+        {" maksimal ", " <= "},
+        {" dikurangi ", " - "},
+        {" dikali ", " * "},
+        {" dibagi ", " / "},
+        {" ditambah ", " + "}
+    };
+    char buf[1024];
+    snprintf(buf, sizeof(buf), "%s", tmp);
+    for (size_t r = 0; r < sizeof(rules) / sizeof(rules[0]); r++) {
+        char next[1024] = {0};
+        char *cur = buf, *hit;
+        size_t slen = strlen(rules[r].src), dlen = strlen(rules[r].dst);
+        while ((hit = strstr(cur, rules[r].src)) != NULL) {
+            size_t n = (size_t)(hit - cur);
+            if (strlen(next) + n + dlen >= sizeof(next)) break;
+            strncat(next, cur, n);
+            strcat(next, rules[r].dst);
+            cur = hit + slen;
+        }
+        strncat(next, cur, sizeof(next) - strlen(next) - 1);
+        snprintf(buf, sizeof(buf), "%s", next);
+    }
+    snprintf(out, out_sz, "%s", buf);
 }
 
 static int has_rts_ext(const char *p) {
@@ -901,6 +1016,9 @@ int main(int argc, char **argv) {
         int indent = 0;
         while (raw[indent] == ' ') indent++;
         char *p = ltrim(raw);
+			char desugared[1024] = {0};
+			desugar_rtson_line(p, desugared, sizeof(desugared));
+			p = desugared;
         if (*p == '\0' || *p == '#') continue;
         if (strncmp(p, "//", 2) == 0 || strncmp(p, "/*", 2) == 0) continue;
 
@@ -1325,7 +1443,6 @@ int main(int argc, char **argv) {
                         const char *dl = strchr(cur, '$');
                         if (!dl) break;
                         char vkey[64] = {0};
-                        size_t i = 0;
                         dl++;
                         while (dl[i] && dl[i] != ',' && dl[i] != ' ' && dl[i] != '\t' && i + 1 < sizeof(vkey)) {
                             vkey[i] = dl[i];

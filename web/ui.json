@@ -1,0 +1,7 @@
+{
+  "title": "Tank RTS - RinaturalScript",
+  "theme": "dark-tactical",
+  "viewport": { "width": 1280, "height": 720 },
+  "target_fps": 60,
+  "source": "rtson"
+}

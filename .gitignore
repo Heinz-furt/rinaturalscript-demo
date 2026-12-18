@@ -7,3 +7,10 @@ __pycache__/
 gofher_bin
 gofherc
 gofher_06009.txt
+.bak_fix52/
+.bak_local/
+*.bak
+*.bak_fix
+*.pre_v008_var
+rtsc
+*.d

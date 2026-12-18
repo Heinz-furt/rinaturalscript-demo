@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>RinaturalScript UI Bridge</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 24px; background: #0f172a; color: #e2e8f0; }
+    .card { max-width: 560px; padding: 20px; border-radius: 12px; background: #1e293b; border: 1px solid #334155; }
+    .meta { font-size: 13px; color: #94a3b8; margin-top: 8px; }
+    pre { background: #0b1120; padding: 12px; border-radius: 8px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="title">Loading...</h1>
+    <div class="meta" id="meta"></div>
+    <pre id="raw">Memuat ui.json...</pre>
+  </div>
+  <script>
+    fetch("./ui.json", { cache: "no-store" })
+      .then(r => r.ok ? r.json() : Promise.reject(new Error("ui.json tidak ditemukan")))
+      .then(data => {
+        document.title = data.title || "RinaturalScript UI";
+        document.getElementById("title").textContent = data.title || "RinaturalScript Game";
+        document.getElementById("meta").textContent =
+          `Tema: ${data.theme} | Viewport: ${data.viewport.width}x${data.viewport.height} | FPS: ${data.target_fps} | Sumber: ${data.source}`;
+        document.getElementById("raw").textContent = JSON.stringify(data, null, 2);
+      })
+      .catch(err => {
+        document.getElementById("title").textContent = "Mode Default (Tanpa RTSON)";
+        document.getElementById("raw").textContent = String(err);
+      });
+  </script>
+</body>
+</html>
